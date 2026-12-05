@@ -1,17 +1,26 @@
 <?php
 get_header();
+$author_page_id = get_the_ID();
 $query = new WP_Query(
     array(
         'post_type'      => 'post',
         'posts_per_page' =>  -1,
         'orderby'        => 'date',
         'order'          => 'DESC',
+        // The ACF "author" field is multi-value, so recent posts store a serialized
+        // array of IDs while older ones store a single ID. Match both formats.
         'meta_query' => array(
+            'relation' => 'OR',
             array(
-            'key' => 'author',
-            'value' => get_the_ID(),
-            'compare' => '='
-            )
+                'key'     => 'author',
+                'value'   => $author_page_id,
+                'compare' => '=',
+            ),
+            array(
+                'key'     => 'author',
+                'value'   => '"' . $author_page_id . '"',
+                'compare' => 'LIKE',
+            ),
         )
     )
 );

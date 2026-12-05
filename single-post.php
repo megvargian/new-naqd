@@ -10,7 +10,7 @@ get_header();
 $article_id = get_the_ID();
 $title = get_the_title($article_id);
 $get_article_fields = get_fields();
-$author_id = $get_article_fields['author'];
+$article_author_ids = naqd_get_author_ids($get_article_fields['author'] ?? array());
 $most_view_articles_top_five = get_top_5_most_visited('post');
 // Get current post tags and categories
 $tags = wp_get_post_tags( $article_id, array( 'fields' => 'ids' ) );
@@ -54,18 +54,25 @@ $post_image = wp_get_attachment_url(get_post_thumbnail_id($article_id));
                 <div class="justify-content-between align-items-center lower-part py-2 w-100">
                     <div class="d-flex justify-content-start align-items-center">
                         <div class="author-section">
-                            <?php if (!empty(get_the_post_thumbnail_url($author_id))){ ?>
-                                <a href="<?php echo get_permalink($author_id); ?>">
-                                    <img class="" src="<?php echo get_the_post_thumbnail_url($author_id); ?>" alt="<?php echo get_the_title($author_id); ?>">
-                                </a>
-                            <?php } else {?>
-                                <a href="<?php echo get_permalink($author_id); ?>">
-                                    <img class="" src="<?php echo get_template_directory_uri(); ?>/inc/assets/images/default-single-author-img.png" alt="<?php echo get_the_title($author_id); ?>">
-                                </a>
-                            <?php } ?>
-                            <a href="<?php echo get_permalink($author_id); ?>">
-                                <?php echo get_the_title($author_id); ?>
-                            </a>
+                            <?php
+                            foreach ( $article_author_ids as $author_id ) :
+                                $author_name  = get_the_title( $author_id );
+                                $author_link  = get_permalink( $author_id );
+                                $author_image = get_the_post_thumbnail_url( $author_id );
+
+                                if ( empty( $author_image ) ) {
+                                    $author_image = get_template_directory_uri() . '/inc/assets/images/default-single-author-img.png';
+                                }
+                            ?>
+                                <div class="author-item">
+                                    <a href="<?php echo esc_url( $author_link ); ?>">
+                                        <img src="<?php echo esc_url( $author_image ); ?>" alt="<?php echo esc_attr( $author_name ); ?>">
+                                    </a>
+                                    <a href="<?php echo esc_url( $author_link ); ?>">
+                                        <?php echo esc_html( $author_name ); ?>
+                                    </a>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
                         <p class="helvetica-regular" dir="ltr">
                             <?php echo get_the_date('j M Y', $article_id);?>
@@ -189,7 +196,7 @@ $post_image = wp_get_attachment_url(get_post_thumbnail_id($article_id));
                             <?php foreach($most_view_articles_top_five as $post){
                                     $post_id = $post->ID;
                                     $get_fields = get_fields($post->ID);
-                                    $author_id = $get_fields['author'];
+                                    $top_author_ids = naqd_get_author_ids($get_fields['author'] ?? array());
                             ?>
                                 <li>
                                     <a href="<?php echo get_permalink($post_id);?>">
@@ -198,9 +205,12 @@ $post_image = wp_get_attachment_url(get_post_thumbnail_id($article_id));
                                         </h3>
                                     </a>
                                     <div class="author">
-                                        <a href="<?php echo get_permalink($author_id); ?>">
-                                            <?php echo get_the_title($author_id);?>
-                                        </a>
+                                        <?php foreach ( $top_author_ids as $index => $author_id ) : ?>
+                                            <?php if ( $index > 0 ) : ?><span class="author-separator">, </span><?php endif; ?>
+                                            <a href="<?php echo esc_url( get_permalink( $author_id ) ); ?>">
+                                                <?php echo esc_html( get_the_title( $author_id ) ); ?>
+                                            </a>
+                                        <?php endforeach; ?>
                                         <div class="date helvetica-regular">
                                             <?php echo get_the_date('j M Y', $post_id);?>
                                         </div>

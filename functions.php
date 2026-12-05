@@ -144,7 +144,7 @@ function wp_bootstrap_starter_scripts()
         // wp_enqueue_style('responsive_style_rtl', get_template_directory_uri() . '/inc/assets/css/responsive_rtl.css', array(), '2.21');
 
     // } else{
-        wp_enqueue_style('custom_style', get_template_directory_uri() . '/inc/assets/css/custom_style.css', array(), '1.41');
+        wp_enqueue_style('custom_style', get_template_directory_uri() . '/inc/assets/css/custom_style.css', array(), '1.42');
         wp_enqueue_style('responsive_style', get_template_directory_uri() . '/inc/assets/css/responsive.css', array(), '1.41');
     // }
 
@@ -1302,6 +1302,70 @@ function disable_comments_on_old_posts() {
 }
 // Uncomment the line below to enable auto-closing of comments on old posts
 // add_filter('comments_open', 'disable_comments_on_old_posts', 10, 2);
+
+if (!function_exists('naqd_get_author_ids')) {
+    /**
+     * Normalize the ACF "author" field value into a list of author post IDs.
+     *
+     * Supports both the old single-value setup and the multiple-value setup,
+     * whatever the field return format is (post ID(s) or WP_Post object(s)).
+     *
+     * @param mixed $value Raw value of the ACF author field.
+     *
+     * @return int[] Unique list of author post IDs.
+     */
+    function naqd_get_author_ids($value): array
+    {
+        if (empty($value)) {
+            return array();
+        }
+
+        if (!is_array($value)) {
+            $value = array($value);
+        }
+
+        $author_ids = array();
+
+        foreach ($value as $author) {
+            if ($author instanceof WP_Post) {
+                $author_id = (int) $author->ID;
+            } elseif (is_array($author) && !empty($author['ID'])) {
+                $author_id = (int) $author['ID'];
+            } elseif (is_numeric($author)) {
+                $author_id = (int) $author;
+            } else {
+                continue;
+            }
+
+            if ($author_id > 0) {
+                $author_ids[] = $author_id;
+            }
+        }
+
+        $author_ids = array_values(array_unique($author_ids));
+
+        // Map every author to the translation of the current language when WPML is active.
+        if (!empty($author_ids)) {
+            $translated_ids = array();
+
+            foreach ($author_ids as $author_id) {
+                $author_post_type = get_post_type($author_id);
+
+                if ($author_post_type) {
+                    $author_id = (int) apply_filters('wpml_object_id', $author_id, $author_post_type, true);
+                }
+
+                if ($author_id > 0) {
+                    $translated_ids[] = $author_id;
+                }
+            }
+
+            $author_ids = array_values(array_unique($translated_ids));
+        }
+
+        return $author_ids;
+    }
+}
 
 /**
  * Log spam attempts for monitoring

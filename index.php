@@ -56,7 +56,7 @@ $fourth_part = array_slice($main_part_ids, 14, 8);
             if ( $get_homepage_fields['featured_article'] ) {
                 $article_id = $get_homepage_fields['featured_article'];
                 $get_all_feilds = get_fields($article_id);
-                $author_id = $get_all_feilds['author'];
+                $featured_author_ids = naqd_get_author_ids($get_all_feilds['author'] ?? array());
                 $article_title = get_the_title($article_id);
                 $image_url = get_the_post_thumbnail_url($article_id);
                 // get the content
@@ -82,10 +82,13 @@ $fourth_part = array_slice($main_part_ids, 14, 8);
                         </div>
                         <div class="d-flex justify-content-between align-items-center lower-part pb-5 px-5 w-100">
                             <div class="d-flex justify-content-center align-items-center">
-                                <a href="<?php echo get_permalink($author_id); ?>" style="color: <?php echo $get_homepage_fields['text_color']; ?>">
-                                    <?php echo get_the_title($author_id);?>
-                                </a>
-                                <p class="helvetica-regular" dir="ltr" style="color: <?php echo $get_homepage_fields['text_color']; ?>">
+                                <?php foreach ( $featured_author_ids as $index => $featured_author_id ) : ?>
+                                    <?php if ( $index > 0 ) : ?><span class="author-separator">, </span><?php endif; ?>
+                                    <a href="<?php echo esc_url( get_permalink( $featured_author_id ) ); ?>" style="color: <?php echo esc_attr( $get_homepage_fields['text_color'] ); ?>">
+                                        <?php echo esc_html( get_the_title( $featured_author_id ) ); ?>
+                                    </a>
+                                <?php endforeach; ?>
+                                <p class="helvetica-regular" dir="ltr" style="color: <?php echo esc_attr( $get_homepage_fields['text_color'] ); ?>">
                                     <?php echo get_the_date('j M Y', $article_id); ?>
                                 </p>
                             </div>
@@ -124,7 +127,7 @@ $fourth_part = array_slice($main_part_ids, 14, 8);
                         <?php foreach($top_posts as $post){
                                 $post_id = $post->ID;
                                 $get_fields = get_fields($post->ID);
-                                $author_id = $get_fields['author'];
+                                $top_author_ids = naqd_get_author_ids($get_fields['author'] ?? array());
                         ?>
                             <li>
                                 <a href="<?php echo get_permalink($post_id);?>">
@@ -133,9 +136,12 @@ $fourth_part = array_slice($main_part_ids, 14, 8);
                                     </h3>
                                 </a>
                                 <div class="author">
-                                    <a href="<?php echo get_permalink($author_id); ?>">
-                                        <?php echo get_the_title($author_id);?>
-                                    </a>
+                                    <?php foreach ( $top_author_ids as $index => $author_id ) : ?>
+                                        <?php if ( $index > 0 ) : ?><span class="author-separator">, </span><?php endif; ?>
+                                        <a href="<?php echo esc_url( get_permalink( $author_id ) ); ?>">
+                                            <?php echo esc_html( get_the_title( $author_id ) ); ?>
+                                        </a>
+                                    <?php endforeach; ?>
                                     <div class="date helvetica-regular">
                                         <?php echo get_the_date('j M Y', $post_id);?>
                                     </div>

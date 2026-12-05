@@ -879,7 +879,13 @@ footer .border-green {
 }
 .single-product-page .author-section {
   display: flex;
+  flex-direction: column;
   justify-content: start;
+  align-items: flex-start;
+  row-gap: 0.35rem;
+}
+.single-product-page .author-section .author-item {
+  display: flex;
   align-items: center;
 }
 .single-product-page .author-section img {

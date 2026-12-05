@@ -810,8 +810,14 @@ footer{
 	}
 	.author-section{
 		display: flex;
+		flex-direction: column;
 		justify-content: start;
-		align-items: center;
+		align-items: flex-start;
+		row-gap: .35rem;
+		.author-item{
+			display: flex;
+			align-items: center;
+		}
 		img{
 			border-radius: 100%;
 			width: 50px;
