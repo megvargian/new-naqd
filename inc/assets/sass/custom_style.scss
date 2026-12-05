@@ -884,6 +884,15 @@ footer{
 			cursor: pointer;
 			fill: #fff;
 		}
+		@media (min-width: 471px){
+			.author-section + p,
+			> .like-container{
+				display: flex;
+				align-items: center;
+				min-height: 50px;
+				margin-bottom: 0;
+			}
+		}
 	}
 	#theArticle{
 		h2{

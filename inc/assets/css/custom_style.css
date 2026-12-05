@@ -952,6 +952,15 @@ footer .border-green {
   cursor: pointer;
   fill: #fff;
 }
+@media (min-width: 471px) {
+  .single-product-page .lower-part .author-section + p,
+  .single-product-page .lower-part > .like-container {
+    display: flex;
+    align-items: center;
+    min-height: 50px;
+    margin-bottom: 0;
+  }
+}
 .single-product-page #theArticle h2 {
   font-size: 2rem;
   color: #B6E60D;
